@@ -55,6 +55,7 @@ class halo():
             'semi-emp': self._sfrd_semi_emp,
             'emp': self._sfrd_emp,
         }
+
         self._sfrd = _sfrd_by_type[config.sfrd_type]
 
         # Select the collapse-fraction implementation. IDM (or any non-press74

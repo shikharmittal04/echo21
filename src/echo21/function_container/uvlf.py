@@ -62,6 +62,11 @@ class uvlf():
         '''
         return self.dLUV_dM(Z) * M
 
+    def M_UV_vir_max(self, Z):
+        m_min = self.halo.m_min(Z)/self.config.h100 #Ensure that the minimum halo mass is set for the given redshift.
+        M_UV_max = self.halomass_to_absmag(m_min,Z)
+        return M_UV_max
+
     def halomass_to_absmag(self, M,Z):
         '''
         Absolute AB magnitude.
@@ -131,6 +136,8 @@ class uvlf():
     def lum_func(self, MUV, Z):
         '''
         For given absolute magnitude and redshift, get UV luminosity function (LF). LF is defined as :math:`\\mathrm{d}\Phi/\\mathrm{d}M_{\\mathrm{UV}}`, which represents number density (comoving) per unit absolute AB magnitude. Important note: valid only when star formation efficiency is a constant.
+        
+        Also, LF should be 0 above absolute magnitude corresponding to minimum virial temperature.
 
         Arguments
         ---------
@@ -148,6 +155,7 @@ class uvlf():
             Luminosity function in units of :math:`\\mathrm{cMpc}^{-3}`, where 'cMpc' represents comoving mega parsec.
             Shape is ``(len(MUV), len(Z))`` when both inputs are arrays; 1-D when one is scalar; scalar when both are scalar.
         '''
+
         MUV = np.asarray(MUV)
         Z = np.asarray(Z)
         scalar_MUV = MUV.ndim == 0
@@ -158,9 +166,12 @@ class uvlf():
         result = np.empty((len(MUV), len(Z)))
 
         for j, Zj in enumerate(Z):
+            M_UV_max = self.M_UV_vir_max(Zj)
             M_halo = self.absmag_to_halomass(MUV, Zj)                          # shape (nMUV,)
             dLUV_dMUV = 0.4 * np.log(10) * self.luminosity(M_halo, Zj)       # shape (nMUV,)
             result[:, j] = self.halo.dndM(M_halo, Zj) * dLUV_dMUV / self.dLUV_dM(Zj)
+
+            result[:, j] = np.where(MUV > M_UV_max, 0.0, result[:, j])
 
         if scalar_MUV and scalar_Z:
             return result[0, 0]

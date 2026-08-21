@@ -166,7 +166,7 @@ class pipeline():
         if not cosmo_varying and not astro_varying:
             self.run_type='single'
             self.message = 'both cosmological and astrophysical parameters are fixed.\n'
-            self.initial_conditions = (None , None, None, None)
+            self.initial_conditions = (None, None, None, None)
             self.simulator = dark_ages_to_today
 
         elif not cosmo_varying and astro_varying:
