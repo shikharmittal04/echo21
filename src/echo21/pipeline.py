@@ -112,7 +112,7 @@ class pipeline():
     def __init__(self,cosmo=None,astro= None, sfrd=None, grid_on=False, path='echo21_outputs/'):
 
         if cosmo is None:
-            cosmo = {'Ho': 67.4, 'Om_m': 0.315, 'Om_b': 0.049, 'sig8': 0.811, 'ns': 0.965,'Tcmbo': 2.725, 'Yp': 0.245}
+            cosmo = {'Ho': 67.4, 'Om_m': 0.315, 'Om_b': 0.049, 'sig8': 0.811, 'ns': 0.965,'Tcmbo': 2.725, 'Yp': 0.245, 'dm_model': 'CDM'}
         if astro is None:
             astro = {'fLy': 1, 'sLy': 2.64, 'fX': 1, 'wX': 1.5, 'fesc': 0.01}
         if sfrd is None:
@@ -124,12 +124,12 @@ class pipeline():
         self.cpu_ind = self.comm.Get_rank()
         self.n_cpu = self.comm.Get_size()
 
-        self.dm_model = 'IDM' if {'mx_gev', 'sigma45'} & cosmo.keys() else 'CDM'
+        #self.dm_model = 'IDM' if {'mx_gev', 'sigma45'} & cosmo.keys() else 'CDM'
         #The one place IDM vs CDM is resolved into an output schema; everything
         #downstream (unpack, stack, save, load) iterates over this list instead.
-        self.output_names = BASE_OUTPUTS + IDM_OUTPUTS if self.dm_model == 'IDM' else BASE_OUTPUTS
+        self.output_names = BASE_OUTPUTS + IDM_OUTPUTS if cosmo['dm_model'] == 'IDM' else BASE_OUTPUTS
 
-        self.cosmo = _ensure_array_dict(cosmo)
+        self.cosmo = _ensure_array_dict(cosmo, ignore_keys=['dm_model'])
         self.astro = _ensure_array_dict(astro)
         # sfrd contains strings → ignore them
         self.sfrd = _ensure_array_dict(sfrd, ignore_keys=['type','hmf','mdef'])
@@ -170,7 +170,7 @@ class pipeline():
             self.simulator = dark_ages_to_today
 
         elif not cosmo_varying and astro_varying:
-            configuration_dark_ages = config(self.fixed_params, dm_model=self.dm_model)
+            configuration_dark_ages = config(self.fixed_params)
             obj_dark_ages = funcs(configuration_dark_ages)
             ic_da = obj_dark_ages.ivp.initial_conditions()
 
@@ -220,12 +220,12 @@ class pipeline():
             if self.cpu_ind==0:
 
                 _print_banner()
-                print(f'Dark matter type: {self.dm_model}')
+                print(f'Dark matter type: {self.cosmo["dm_model"]}')
                 print('\nSimulation type: ',self.message)
                 print('Generating',self.N_models,'model ...')
 
                 st = time.perf_counter()
-                result = self.simulator(self.fixed_params, *self.initial_conditions, dm_model=self.dm_model)
+                result = self.simulator(self.fixed_params, *self.initial_conditions)
 
                 #create empty pandas dataframe for consistency with the other cases. 
                 self.params_df = pd.DataFrame([])
@@ -259,7 +259,7 @@ class pipeline():
             if self.cpu_ind==0:
                 #Master CPU
                 _print_banner()
-                print(f'Dark matter type: {self.dm_model}')
+                print(f'Dark matter type: {self.cosmo["dm_model"]}')
                 print('\nSimulation type: ',self.message)
                 print('Grid on = ',self.grid_on)
                 print('\nGenerating',self.N_models,'models ...')
@@ -279,7 +279,7 @@ class pipeline():
                     all_params_dict, varying_params_only = self.get_index(self, idx)
 
                     try:
-                        result = self.simulator(all_params_dict, *self.initial_conditions, dm_model=self.dm_model)
+                        result = self.simulator(all_params_dict, *self.initial_conditions)
                     except Exception:
                         n_failed += 1
                         failed_params.append(varying_params_only)

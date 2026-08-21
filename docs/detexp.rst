@@ -22,7 +22,7 @@ Thus, you first set up your cosmological and astrophysical parameters. These hav
    import echo21
 
    #Step-1 Set you parameter choices
-   cosmo = {'Ho':67.4,'Om_m':0.315,'Om_b':0.049,'sig8':0.811,'ns':0.965,'Tcmbo':2.725,'Yp':0.245}
+   cosmo = {'Ho':67.4,'Om_m':0.315,'Om_b':0.049,'sig8':0.811,'ns':0.965,'Tcmbo':2.725,'Yp':0.245,'dm_model':'CDM'}
    astro = {'fLy':1,'sLy':2.64,'fX':1,'wX':1.5,'fesc':0.01}
 
    #and choose your SFRD model type by defining a dictionary

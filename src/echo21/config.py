@@ -25,7 +25,7 @@ class config():
         DM type - `'CDM'` (default) or `'IDM'`
 
     '''
-    def __init__(self,params=None, dm_model='CDM'):
+    def __init__(self,params=None):
         params = {} if params is None else params
         params = _ensure_scalar_dict(params)
 
@@ -81,11 +81,11 @@ class config():
         
         ############################################################################
         # NOTE: the IGM equation RHS functions and f_coll splines that depend on
-        # halo/solver physics now live on their respective concern classes
+        # halo/solver physics live in their respective classes
         # (echo21.funcs.solver, echo21.funcs.halo). config only records the
         # parameters they need (dm_model, mx, sigma0, ...).
-        self.dm_model = dm_model
-        if dm_model == 'IDM':
+        self.dm_model = params.get('dm_model', 'CDM')
+        if self.dm_model == 'IDM':
             self.mx_gev = params['mx_gev']
             sigma45 = params['sigma45']
             self.mx = self.mx_gev*GeV2kg #Now mx is in kg

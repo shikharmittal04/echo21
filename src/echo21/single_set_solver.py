@@ -7,7 +7,7 @@ from .funcs import funcs
 from .const import *
 from .config import config
 
-def cosmic_dawn_beyond(params_dict, *initial_conditions, dm_model='CDM'):
+def cosmic_dawn_beyond(params_dict, *initial_conditions):
     '''
     Runs IGM solver starting from cosmic dawn until today, i.e., for :math:`z_{\\star} > z`.
 
@@ -26,7 +26,7 @@ def cosmic_dawn_beyond(params_dict, *initial_conditions, dm_model='CDM'):
     -------
     21-cm signal, global-averaged neutral hydrogen fraction, and optical depth.
     '''
-    configuration = config(params_dict, dm_model=dm_model)
+    configuration = config(params_dict)
     funcs_obj = funcs(configuration)
     
     sol_cd = funcs_obj.ivp.igm_solver(Z_CD, *initial_conditions, eqns_func = funcs_obj.ivp.igm_eqns_cd)
@@ -49,7 +49,7 @@ def cosmic_dawn_beyond(params_dict, *initial_conditions, dm_model='CDM'):
 
     results_tuple = (xe, Q_Hii, xHI, Tk, Ts, T21, tau, UVLF)
 
-    if dm_model == 'IDM':
+    if params_dict.get('dm_model') == 'IDM':
         Tx = sol_cd[2]
         v_bx = np.exp(sol_cd[3])
         results_tuple += (Tx, v_bx)
@@ -57,7 +57,7 @@ def cosmic_dawn_beyond(params_dict, *initial_conditions, dm_model='CDM'):
     return results_tuple
 #================================================================================
 
-def dark_ages_to_today(params_dict, *initial_conditions, dm_model='CDM'):
+def dark_ages_to_today(params_dict, *initial_conditions):
     '''
     Runs IGM solver starting from :math:`z=1500` to today. Note that arguments ``xe_init`` and ``Tk_init`` are provided only to match the signiture for :py:func:`cosmic_dawn_beyond`. The initial condition is calculated from Saha's equation at :math:`z=1500`. 
 
@@ -77,7 +77,7 @@ def dark_ages_to_today(params_dict, *initial_conditions, dm_model='CDM'):
     21-cm signal, global-averaged neutral hydrogen fraction, and optical depth.
     '''
     #we solve this case in two parts. First DA then CD and later.
-    configuration = config(params_dict, dm_model=dm_model)
+    configuration = config(params_dict)
     funcs_obj = funcs(configuration)
     
     ic = funcs_obj.ivp.initial_conditions()
@@ -110,7 +110,7 @@ def dark_ages_to_today(params_dict, *initial_conditions, dm_model='CDM'):
 
     results_tuple = (xe, Q_Hii, xHI, Tk, Ts, T21, tau, UVLF)
 
-    if dm_model == 'IDM':
+    if params_dict.get('dm_model') == 'IDM':
         Tx = np.concatenate([sol_da[2][:-1], sol_cd[2]])
         v_bx = np.concatenate([np.exp(sol_da[3][:-1]), np.exp(sol_cd[3])])
         results_tuple += (Tx, v_bx)
